@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Оля ♥ Федя — 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <!-- Main full-screen pixel canvas (rendered via low-res pixel buffer!) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Gift Intro Screen -->
+  <div id="giftScreen" class="screen-overlay gift-screen active">
+    <div class="gift-stars" id="giftStars"></div>
+    <div class="gift-wrapper" id="giftBox" role="button" tabindex="0" aria-label="Открыть подарок">
+      <div class="gift-lid">
+        <div class="gift-bow-left"></div>
+        <div class="gift-bow-right"></div>
+        <div class="gift-bow-center"></div>
+        <div class="gift-lid-ribbon"></div>
+      </div>
+      <div class="gift-body">
+        <div class="gift-body-ribbon"></div>
+        <div class="gift-shine"></div>
+      </div>
+      <div class="gift-tag">
+        <span class="gift-tag-dot"></span>
+        <div class="gift-tag-main">Для Феди</div>
+        <div class="gift-tag-sub">от Оли</div>
+      </div>
+    </div>
+    <p class="gift-hint">нажми на подарок</p>
+  </div>
+
+  <!-- Title screen floating over zoomed live pixel village (characters stand APART!) -->
+  <div id="titleScreen" class="title-screen">
+    <div class="title-logo-box">
+      <h1 class="title-main">
+        <span>ОЛЯ</span>
+        <!-- Crisp chunky pixel SVG heart -->
+        <svg class="pixel-heart-svg" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#120f18" d="M1,0 h2 v1 h1 v1 h1 v-1 h1 v-1 h2 v1 h1 v3 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-3 h1 z"/>
+          <path fill="#ff426b" d="M1,1 h2 v1 h1 v1 h1 v-1 h1 v-1 h2 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 z"/>
+          <rect fill="#ff9cb3" x="2" y="2" width="1" height="1"/>
+          <rect fill="#ffffff" x="1" y="1" width="1" height="1"/>
+        </svg>
+        <span>ФЕДЯ</span>
+      </h1>
+      <p class="title-sub">игра о нашем 2026</p>
+    </div>
+
+    <div class="title-actions">
+      <button id="playBtn" class="pixel-btn yellow-btn start-btn">▶ НАЧАТЬ</button>
+    </div>
+
+    <div class="title-footer">12 глав · 15 воспоминаний · 5 достижений</div>
+  </div>
+
+  <!-- Top-left compact month list drawer -->
+  <aside id="monthDrawer" class="month-drawer hidden">
+    <button id="drawerToggle" class="drawer-header">
+      <span>2026</span>
+      <span id="drawerArrow">▾</span>
+    </button>
+    <div id="monthList" class="month-list"></div>
+  </aside>
+
+  <!-- Top-right compact HUD controls -->
+  <div id="hudTopRight" class="hud-top-right hidden">
+    <button id="achievementsBtn" class="pixel-chip" title="Достижения">
+      <span>🏆</span>
+      <span id="achCounter">0/6</span>
+    </button>
+    <button id="muteBtn" class="pixel-chip icon-chip" title="Музыка и звуки">🔊</button>
+  </div>
+
+  <!-- Chapter Banner -->
+  <div id="chapterBanner" class="chapter-banner hidden">
+    <div class="chapter-pill" id="chapterPill">ГЛАВА 1</div>
+    <div class="chapter-title" id="chapterTitle">ЯНВАРЬ</div>
+    <div class="chapter-sub" id="chapterSub">Пока не знакомы(</div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <div id="hudBottom" class="hud-bottom hidden">
+    <button id="prevMonthBtn" class="pixel-btn purple-btn arrow-btn" aria-label="Предыдущий месяц">◀</button>
+    <button id="mainActionBtn" class="pixel-btn yellow-btn main-action-btn">▶ ОТКРЫТЬ: ЯНВАРЬ</button>
+    <button id="nextMonthBtn" class="pixel-btn purple-btn arrow-btn" aria-label="Следующий месяц">▶</button>
+  </div>
+
+  <div id="controlsHint" class="controls-hint hidden">
+    Нажми на сундук · ← → для ходьбы
+  </div>
+
+  <!-- Achievement Toast Popup -->
+  <div id="achToast" class="ach-toast hidden" role="status" aria-live="polite">
+    <div class="ach-toast-badge" id="achToastIcon">🎉</div>
+    <div class="ach-toast-body">
+      <div class="ach-toast-label">+ ДОСТИЖЕНИЕ</div>
+      <div class="ach-toast-title" id="achToastTitle">Знакомство!</div>
+      <div class="ach-toast-sub" id="achToastSub"></div>
+    </div>
+  </div>
+
+  <!-- Month Calendar Modal -->
+  <div id="calendarModal" class="modal-backdrop hidden">
+    <div class="calendar-notebook" id="calendarNotebook">
+      <div class="spiral-rings" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="calendar-header" id="calendarHeader">
+        <div>
+          <div class="cal-month-row">
+            <span class="cal-month-name" id="calMonthName">АПРЕЛЬ</span>
+            <span class="cal-year">2026</span>
+          </div>
+          <div class="cal-subtitle" id="calSubtitle"></div>
+        </div>
+        <button id="closeCalendarBtn" class="cal-close-btn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <!-- July banner -->
+      <div id="calNoticeBanner" class="cal-notice-banner hidden">
+        <div class="cal-notice-line1" id="calNoticeLine1">нету общих фоток 😠</div>
+        <div class="cal-notice-line2" id="calNoticeLine2">эра вонючих ссор</div>
+      </div>
+
+      <!-- Empty state card for Jan/Feb/Mar, July & August -->
+      <div id="calEmptyCard" class="cal-empty-card hidden">
+        <canvas id="calEmptySmiley" class="cal-smiley-canvas" width="66" height="66"></canvas>
+        <div class="cal-empty-line1" id="calEmptyLine1"></div>
+      </div>
+
+      <div class="cal-weekdays" id="calWeekdays"></div>
+      <div class="cal-grid-wrap" id="calGridWrap">
+        <div class="cal-grid" id="calGrid"></div>
+        <canvas id="calWalkerCanvas" class="cal-walker hidden" width="76" height="34"></canvas>
+      </div>
+
+      <!-- Decorative pixel stamp strip so calendar never feels empty! -->
+      <div class="cal-stamp-row" id="calStampRow">
+        <canvas id="calStampCanvas" width="120" height="58"></canvas>
+      </div>
+
+      <div class="cal-footer">
+        <div class="cal-progress" id="calProgress">открыто 0 из 2</div>
+        <div class="cal-footer-actions">
+          <button id="calFinaleBtn" class="pixel-btn pink-btn small-btn hidden">ФИНАЛ 2027</button>
+          <button id="backToMapBtn" class="pixel-btn yellow-btn small-btn">НА КАРТУ ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scratch-off Polaroid Memory Viewer Modal -->
+  <div id="polaroidModal" class="modal-backdrop hidden">
+    <div class="polaroid-wrap">
+      <div class="polaroid-tape" aria-hidden="true"></div>
+      <div class="polaroid-card" id="polaroidCard">
+        <button id="closePolaroidBtn" class="polaroid-close" aria-label="Закрыть">✕</button>
+
+        <!-- Photo / Video pane WITH SCRATCH-OFF FOIL LAYER -->
+        <div class="polaroid-photo-pane" id="scratchContainer">
+          <img id="polaroidImg" src="" alt="Воспоминание" />
+          <video id="polaroidVideo" src="" controls playsinline class="hidden"></video>
+          <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+          <div id="scratchHint" class="scratch-hint">
+            <span>СОТРИ КАРТУ</span>
+            <small id="scratchPct">0%</small>
+          </div>
+          <button id="scratchSkipBtn" class="scratch-skip-btn" type="button">ОТКРЫТЬ ВСЁ</button>
+        </div>
+
+        <div class="polaroid-text-pane">
+          <div>
+            <h3 class="polaroid-title" id="polaroidTitle"></h3>
+            <div class="polaroid-date" id="polaroidDate"></div>
+            <p class="polaroid-caption" id="polaroidCaption"></p>
+          </div>
+
+          <!-- Animated mini pixel couple portrait matching THIS photo's outfit & mood -->
+          <div class="polaroid-sprite-box">
+            <canvas id="polaroidSpriteCanvas" width="140" height="72"></canvas>
+          </div>
+
+          <div class="polaroid-nav">
+            <button id="polPrevBtn" class="pixel-btn purple-btn tiny-btn hidden">◀</button>
+            <button id="polBackBtn" class="pixel-btn yellow-btn tiny-btn">← В КАЛЕНДАРЬ</button>
+            <button id="polNextBtn" class="pixel-btn purple-btn tiny-btn hidden">▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Hall Modal -->
+  <div id="achModal" class="modal-backdrop hidden">
+    <div class="pixel-modal ach-modal">
+      <div class="modal-head">
+        <span>🏆 ДОСТИЖЕНИЯ 2026</span>
+        <button id="closeAchModal" class="cal-close-btn">✕</button>
+      </div>
+      <div class="ach-grid" id="achGrid"></div>
+      <div class="modal-foot">
+        <span id="achModalSummary">Открыто 0 из 6</span>
+        <button id="achCloseBtn" class="pixel-btn yellow-btn small-btn">ЗАКРЫТЬ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand 2027 Finale Modal -->
+  <div id="finaleModal" class="modal-backdrop hidden">
+    <div class="pixel-modal finale-modal">
+      <div class="finale-badge">ПОЗДРАВЛЯЕМ! ВЫ ПРОШЛИ 2026 ГОД</div>
+      <h2 class="finale-title">С НАСТУПАЮЩИМ 2027 ♥</h2>
+      <p class="finale-text">Оля + Федя · 2026 → 2027</p>
+      <div class="finale-stats">
+        <div class="f-stat">
+          <strong id="finPhotosCount">15</strong>
+          <span>воспоминаний</span>
+        </div>
+        <div class="f-stat">
+          <strong id="finMonthsCount">12/12</strong>
+          <span>глав</span>
+        </div>
+        <div class="f-stat">
+          <strong id="finAchCount">5/5</strong>
+          <span>достижений</span>
+        </div>
+      </div>
+      <div class="finale-actions">
+        <button id="replayBtn" class="pixel-btn yellow-btn small-btn">↺ ЕЩЁ РАЗ</button>
+        <button id="keepExploringBtn" class="pixel-btn purple-btn small-btn">НА КАРТУ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=5"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="sprites.js?v=5"></script>
+  <script src="game.js?v=5"></script>
+</body>
+</html>
